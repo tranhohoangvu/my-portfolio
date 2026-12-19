@@ -8,7 +8,7 @@
  *
  * Bump VERSION when the precache list or the strategy changes.
  */
-const VERSION = "v41";
+const VERSION = "v43";
 const CACHE_NAME = `portfolio-${VERSION}`;
 
 const PRECACHE = [
@@ -17,7 +17,7 @@ const PRECACHE = [
   "./css/tailwind.css",
   // Keep these query strings in sync with index.html
   "./css/styles.css?v=28",
-  "./js/bundle.min.js?v=40",
+  "./js/bundle.min.js?v=44",
   "./site.webmanifest",
   "./assets/icons/favicon.svg",
   "./assets/icons/favicon-16.png",

@@ -82,9 +82,9 @@
 - **Action Dock tích hợp**: Nút sao chép email 1-click kèm thông báo Toast, chuyển nhanh đến CV, Liên hệ và mạng xã hội cá nhân.
 
 ### 8. Hoạt động GitHub & Thống kê Thời gian thực
-- **Thanh thống kê nhanh**: Số repo public và tổng số star được sinh từ GitHub GraphQL API mỗi lần deploy (`assets/github/github-stats.json`), có giá trị dự phòng sẵn trong HTML.
-- **SVG Heatmap tự động hằng ngày**: Heatmap đóng góp (chế độ Sáng & Tối) được render lại mỗi lần deploy và mỗi ngày qua lịch chạy GitHub Actions, phục vụ trực tiếp mà không commit ngược vào repo.
-- **Biểu đồ hoạt động động**: Hiệu ứng khung tải trước skeleton shimmer và hiệu ứng mờ dần (fade-in) khi tải xong.
+- **Thanh thống kê nhanh**: Số repo public, tổng số star và ngôn ngữ nổi bật được lấy trực tiếp trên trình duyệt qua GitHub REST API công khai, cache trong `localStorage` (TTL 1 ngày) kèm giá trị dự phòng sẵn trong HTML.
+- **SVG Heatmap dự phòng**: Heatmap đóng góp (chế độ Sáng & Tối) lưu tĩnh trong `assets/github/` (không còn cron hay auto-commit vào repo).
+- **Biểu đồ hoạt động động**: Biểu đồ SVG 30 ngày hoạt động công khai được render trực tiếp từ GitHub `/events/public` (theo theme Sáng/Tối), có fallback về SVG tĩnh và hiệu ứng skeleton shimmer khi tải.
 
 ### 9. Biểu mẫu Liên hệ Thông minh & Trạng thái Sẵn sàng
 - **Thẻ trạng thái công việc**: Chấm xanh neon nhấp nháy (`Sẵn sàng nhận việc ngay`), vị trí (`TP.HCM, UTC+7`), hình thức (`On-site • Hybrid • Remote`), và cam kết phản hồi trong 24h.
@@ -173,14 +173,13 @@ my-portfolio/
 │     ├─ cert-filter.js           # Bộ lọc chứng chỉ & nút Xem thêm / Thu gọn
 │     ├─ email-copy.js            # Sao chép email 1-click kèm thông báo toast
 │     ├─ contact-form.js          # Chip chủ đề, đếm ký tự & gửi form AJAX
-│     ├─ github-stats.js          # Đọc github-stats.json & đổi SVG theo theme
+│     ├─ github-stats.js          # Gọi GitHub REST API công khai, cache & render SVG
 │     └─ ui-interactions.js       # Đồng hồ số đếm tăng dần, lật thẻ 3D, hiệu ứng gõ chữ
 ├─ scripts/
-│  ├─ build-js.js                 # Script nối 19 file JS và nén bằng esbuild
-│  └─ build_github_contrib_svgs.py# Script Python GraphQL lấy SVG đóng góp GitHub
+│  └─ build-js.js                 # Script nối các module JS và nén bằng esbuild
 ├─ projects-docs/                 # Tài liệu kỹ thuật chi tiết cho từng dự án
 └─ .github/workflows/
-   └─ static.yml                  # Build → số liệu GitHub → deploy Pages (push + cron hằng ngày)
+   └─ static.yml                  # Build CSS/JS → deploy GitHub Pages (push + chạy tay)
 ```
 
 ---
@@ -257,10 +256,9 @@ Mở trình duyệt tại địa chỉ: `http://localhost:5500`
 
 ## 🤖 Luồng tự động hóa & CI/CD
 
-- **Build & Deploy (`.github/workflows/static.yml`)** — một pipeline duy nhất, chạy khi push lên `main`, hằng ngày lúc `00:00 UTC`, hoặc chạy tay:
+- **Build & Deploy (`.github/workflows/static.yml`)** — một pipeline duy nhất, chạy khi push lên `main` hoặc chạy tay (`workflow_dispatch`):
   1. Cài dependencies và chạy `npm run build` (Tailwind CSS + bundle esbuild), nên site deploy luôn khớp với mã nguồn.
-  2. Chạy `scripts/build_github_contrib_svgs.py` (GitHub GraphQL API) để sinh heatmap và `github-stats.json`. Nếu API lỗi, deploy vẫn tiếp tục với các SVG dự phòng đã commit.
-  3. Upload kết quả lên GitHub Pages. Không commit ngược vào repo, nên lịch sử commit chỉ chứa thay đổi thật.
+  2. Upload kết quả tĩnh lên GitHub Pages. Không có cron job định kỳ và không commit ngược vào repo, giữ lịch sử Git hoàn toàn sạch.
 
 ---
 

@@ -82,9 +82,9 @@ A modern, high-performance **static web application** crafted with **HTML5, Tail
 - **Integrated Action Dock**: Quick email copy badge with instant toast alert, CV jump, Contact jump, and verified social links.
 
 ### 8. GitHub Activity & Live Stats
-- **Quick Stats Bar**: Public repo and star counts generated from the GitHub GraphQL API at deploy time (`assets/github/github-stats.json`), with HTML fallback values.
-- **Daily Automated Heatmap**: SVG heatmaps (Light & Dark) regenerated on every deploy and daily via a scheduled GitHub Actions run — served directly, never committed back to the repo.
-- **Dynamic Activity Graph**: Includes skeleton shimmer loading state and fade-in transitions.
+- **Quick Stats Bar**: Public repo, star counts, and top languages fetched directly on the client via the public GitHub REST API, cached in `localStorage` (1-day TTL) with HTML fallback values.
+- **Contributions Heatmap**: Static Light & Dark SVG fallback heatmaps stored in `assets/github/` (no auto-commit or scheduled CI jobs).
+- **Dynamic Activity Graph**: Client-rendered 30-day public activity SVG chart from GitHub `/events/public` (theme-aware Light/Dark) with local SVG fallback and skeleton shimmer loading state.
 
 ### 9. Smart Contact Form & Availability Status
 - **Availability Card**: Live pulsating status (`Available for Hire`), location (`HCMC, Vietnam UTC+7`), work mode (`On-site • Hybrid • Remote`), and 24h response time indicator.
@@ -173,14 +173,13 @@ my-portfolio/
 │     ├─ cert-filter.js           # Certificates filter tabs & show more toggle
 │     ├─ email-copy.js            # 1-click email copy with toast alert
 │     ├─ contact-form.js          # Topic chips, character counter & AJAX submission
-│     ├─ github-stats.js          # Dynamic GitHub stats fetching & SVG theming
+│     ├─ github-stats.js          # Direct public GitHub REST API fetch, cache & SVG rendering
 │     └─ ui-interactions.js       # Number counters, 3D profile flip, typewriter
 ├─ scripts/
-│  ├─ build-js.js                 # Concatenates 19 modules and minifies with esbuild
-│  └─ build_github_contrib_svgs.py# Python GraphQL script for GitHub contribution SVG
+│  └─ build-js.js                 # Concatenates modules and minifies with esbuild
 ├─ projects-docs/                 # Comprehensive engineering docs for all 7 projects
 └─ .github/workflows/
-   └─ static.yml                  # Build → GitHub stats → deploy to Pages (push + daily cron)
+   └─ static.yml                  # Build CSS/JS → deploy to GitHub Pages (push + manual)
 ```
 
 ---
@@ -257,10 +256,9 @@ Open your browser at: `http://localhost:5500`
 
 ## 🤖 Automated Workflows & CI/CD
 
-- **Build & Deploy (`.github/workflows/static.yml`)** — one pipeline, triggered on every push to `main`, daily at `00:00 UTC`, or manually:
+- **Build & Deploy (`.github/workflows/static.yml`)** — one pipeline, triggered on every push to `main` or manually (`workflow_dispatch`):
   1. Installs dependencies and runs `npm run build` (Tailwind CSS + esbuild bundle), so the deployed site always matches the source.
-  2. Runs `scripts/build_github_contrib_svgs.py` (GitHub GraphQL API) to generate the contribution heatmaps and `github-stats.json`. If the API fails, the deploy continues with the committed fallback SVGs.
-  3. Uploads the result to GitHub Pages. Nothing is committed back to the repository, so the commit history only contains real changes.
+  2. Uploads the static artifact to GitHub Pages. No scheduled cron jobs and nothing is committed back to the repository, keeping the commit history clean.
 
 ---
 
